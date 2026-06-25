@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Session Auth Frontend</title>
+    <style>
+        body { font-family: sans-serif; margin: 20px; }
+        input, button { padding: 10px; margin: 5px 0; display: block; width: 200px; }
+        .message { margin-top: 20px; padding: 10px; border: 1px solid #ccc; background-color: #f0f0f0; }
+        .error { color: red; }
+        .success { color: green; }
+    </style>
+</head>
+<body>
+    <h1>Авторизация через сессию</h1>
+
+    <h2>Вход</h2>
+    <input type="text" id="username" placeholder="Username (user)">
+    <input type="password" id="password" placeholder="Password (pass)">
+    <button id="loginBtn">Вход</button>
+
+    <h2>Действия</h2>
+    <button id="protectedBtn">Сделать запрос на защищенный маршрут</button>
+    <button id="logoutBtn">Выход</button>
+
+    <div class="message" id="responseMessage"></div>
+
+    <script>
+        const API_BASE_URL = 'http://127.0.0.1:5500';
+
+        const usernameInput = document.getElementById('username');
+        const passwordInput = document.getElementById('password');
+        const loginBtn = document.getElementById('loginBtn');
+        const protectedBtn = document.getElementById('protectedBtn');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const responseMessageDiv = document.getElementById('responseMessage');
+
+        function displayMessage(message, type = 'info') {
+            responseMessageDiv.textContent = message;
+            responseMessageDiv.className = `message ${type}`;
+        }
+
+        loginBtn.addEventListener('click', async () => {
+            const username = usernameInput.value;
+            const password = passwordInput.value;
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ username, password }),
+                    credentials: 'include' // <--- ОЧЕНЬ ВАЖНО: говорим браузеру отправлять куки
+                });
+
+                const data = await response.json();
+                if (response.ok) {
+                    displayMessage(`: ${data.message}`, 'success');
+                } else {
+                    displayMessage(`Ошибка входа: ${data.detail || data.message}`, 'error');
+                }
+            } catch (error) {
+                console.error('Ошибки при входе:', error);
+                displayMessage('Ошибки сети в процессе входа.', 'error');
+            }
+        });
+
+        protectedBtn.addEventListener('click', async () => {
+            try {
+                const response = await fetch(`${API_BASE_URL}/protected`, {
+                    method: 'GET',
+                    credentials: 'include' // <--- ОЧЕНЬ ВАЖНО: говорим браузеру отправлять куки
+                });
+
+                const data = await response.json();
+                if (response.ok) {
+                    displayMessage(`Protected Data: ${data.message}`, 'success');
+                } else {
+                    displayMessage(`Доступ запрещен: ${data.detail || data.message}`, 'error');
+                }
+            } catch (error) {
+                console.error('Ошибка доступа к защищенному маршруту:', error);
+                displayMessage('Ошибка сети в процессе доступа к защищенному маршруту.', 'error');
+            }
+        });
+
+        logoutBtn.addEventListener('click', async () => {
+            try {
+                const response = await fetch(`${API_BASE_URL}/logout`, {
+                    method: 'POST',
+                    credentials: 'include' // <--- ОЧЕНЬ ВАЖНО: говорим браузеру отправлять куки, чтобы сервер мог её удалить
+                });
+
+                const data = await response.json();
+                if (response.ok) {
+                    displayMessage(`Успешный выход: ${data.message}`, 'success');
+                } else {
+                    displayMessage(`Ошибка выхода: ${data.detail || data.message}`, 'error');
+                }
+            } catch (error) {
+                console.error('Ошибка  в процессе выхода:', error);
+                displayMessage('Ошибка сети при попытке выхода.', 'error');
+            }
+        });
+    </script>
+</body>
+</html>

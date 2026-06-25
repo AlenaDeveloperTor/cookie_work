@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Корзина</title>
+    <link rel="stylesheet" href="/site/styles.css"/>
+</head>
+<body>
+    <header>
+        <div class="header-left">
+            <h1>Корзина</h1>
+        </div>
+        <div class="header-right">
+            <span id="greeting"></span>
+            <a href="/shop" class="cart-link">← Назад в магазин</a>
+            <button id="logout">Выйти</button>
+        </div>
+    </header>
+
+    <main>
+        <section class="cart-page">
+            <h2>Ваша корзина</h2>
+            <div id="cart-items" class="cart-list"></div>
+            <div id="cart-total" class="cart-total"></div>
+            <div class="cart-actions">
+                <button id="clear-cart" class="btn-clear">Очистить корзину</button>
+                <a href="/shop" class="btn-secondary">Продолжить покупки</a>
+            </div>
+        </section>
+    </main>
+
+    <div id="message"></div>
+</body>
+<script src="/site/js/cart.js"></script>
+</html>
